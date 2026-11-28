@@ -50,19 +50,19 @@ const LOG_ENTRIES: LogEntry[] = [
   },
   {
     id: 'log-media',
-    dateLabel: '[Verify Date]',
+    dateLabel: '2026',
     description:
       'Featured and mentioned across media platforms including WowNews24x7 and Red FM Bangla.',
   },
   {
     id: 'log-civic',
-    dateLabel: '[Verify Date]',
+    dateLabel: '2026',
     description:
       'Contributes to Democracy Observatory initiatives and a youth political survey with former IAS officer Debasish Sen.',
   },
   {
     id: 'log-podcasts',
-    dateLabel: '[Verify Date]',
+    dateLabel: '2026',
     description:
       'Participates in podcast appearances and has writing featured in international school publications.',
   },

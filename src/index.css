@@ -72,3 +72,91 @@
     transition: none;
   }
 }
+
+.font-handwriting {
+  font-family: 'Caveat', cursive;
+}
+
+.postage-stamp-perforated {
+  border: 5px solid transparent;
+  background-image:
+    linear-gradient(to right, rgba(0, 0, 0, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.045) 1px, transparent 1px),
+    linear-gradient(#ffffff, #ffffff),
+    radial-gradient(circle, transparent 2.8px, #ffffff 3.2px);
+  background-size: 12px 12px, 12px 12px, 100% 100%, 10px 10px;
+  background-position: 0 0, 0 0, 0 0, -5px -5px;
+  background-origin: padding-box, padding-box, padding-box, border-box;
+  background-clip: padding-box, padding-box, padding-box, border-box;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.16));
+}
+
+@keyframes stamp-press {
+  0% {
+    transform: scale(1.26) translateY(-10px);
+    opacity: 0.5;
+  }
+  45% {
+    transform: scale(0.92) translateY(2px);
+    opacity: 1;
+  }
+  75% {
+    transform: scale(1.03) translateY(-1px);
+  }
+  100% {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+  }
+}
+
+.animate-stamp-press {
+  animation: stamp-press 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-stamp-press {
+    animation: none;
+  }
+}
+
+.postcard-paper-cream {
+  background-color: #f7f2e4;
+  background-image:
+    radial-gradient(rgba(120, 96, 56, 0.06) 0.75px, transparent 0.75px),
+    radial-gradient(rgba(160, 134, 90, 0.05) 0.6px, #f7f2e4 0.6px),
+    linear-gradient(135deg, rgba(255, 252, 244, 0.55) 0%, rgba(242, 234, 214, 0.45) 100%);
+  background-size: 14px 14px, 9px 9px, 100% 100%;
+  background-position: 0 0, 4px 5px, 0 0;
+}
+
+.postcard-paper-mint {
+  background-color: #dcf0e4;
+  background-image:
+    radial-gradient(rgba(22, 101, 52, 0.05) 0.75px, transparent 0.75px),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.25) 0%, rgba(167, 243, 208, 0.18) 50%, rgba(110, 231, 183, 0.16) 100%);
+  background-size: 12px 12px, 100% 100%;
+}
+
+@keyframes stamp-idle-float {
+  0%, 100% {
+    transform: translateY(0px) rotate(-18deg);
+  }
+  50% {
+    transform: translateY(-5px) rotate(-16.2deg);
+  }
+}
+
+.animate-stamp-idle-float {
+  animation: stamp-idle-float 7.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-stamp-idle-float {
+    animation: none;
+    transform: rotate(-18deg);
+  }
+}
+
+
+
+

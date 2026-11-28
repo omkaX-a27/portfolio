@@ -39,6 +39,10 @@ export default defineConfig(() => {
           main: path.resolve(__dirname, 'index.html'),
           about: path.resolve(__dirname, 'about.html'),
           projects: path.resolve(__dirname, 'projects.html'),
+          writing: path.resolve(__dirname, 'writing.html'),
+          resources: path.resolve(__dirname, 'resources.html'),
+          now: path.resolve(__dirname, 'now.html'),
+          guestbook: path.resolve(__dirname, 'guestbook.html'),
           phenomenalpablo: path.resolve(__dirname, 'projects/phenomenalpablo.html'),
           vibelink: path.resolve(__dirname, 'projects/vibelink.html'),
           d0xa: path.resolve(__dirname, 'projects/d0xa.html'),
@@ -46,6 +50,9 @@ export default defineConfig(() => {
       },
     },
     server: {
+      host: '0.0.0.0',
+      port: 3000,
+      allowedHosts: true as const,
       // HMR is disabled in AI Studio via DISABLE_HMR env var.
       // Do not modify—file watching is disabled to prevent flickering during agent edits.
       hmr: process.env.DISABLE_HMR !== 'true',

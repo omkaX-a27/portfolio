@@ -15,6 +15,10 @@ import {
 import AboutPage from './components/AboutPage';
 import ProjectsPage from './components/ProjectsPage';
 import ProjectDetailPage from './components/ProjectDetailPage';
+import WritingPage from './components/WritingPage';
+import ResourcesPage from './components/ResourcesPage';
+import NowPage from './components/NowPage';
+import GuestbookPage from './components/GuestbookPage';
 import {
   PROJECTS,
   getProjectBySlug,
@@ -25,6 +29,10 @@ type AppRoute =
   | { page: 'home' }
   | { page: 'about' }
   | { page: 'projects' }
+  | { page: 'writing' }
+  | { page: 'resources' }
+  | { page: 'now' }
+  | { page: 'guestbook' }
   | { page: 'project-detail'; slug: ProjectSlug };
 
 function getInitialRoute(): AppRoute {
@@ -52,11 +60,34 @@ function getInitialRoute(): AppRoute {
   ) {
     return { page: 'projects' };
   }
+  if (
+    normalizedPath === '/writing' ||
+    window.location.hash === '#writing-page'
+  ) {
+    return { page: 'writing' };
+  }
+  if (
+    normalizedPath === '/resources' ||
+    window.location.hash === '#resources-page'
+  ) {
+    return { page: 'resources' };
+  }
+  if (normalizedPath === '/now' || window.location.hash === '#now-page') {
+    return { page: 'now' };
+  }
+  if (
+    normalizedPath === '/guestbook' ||
+    window.location.hash === '#guestbook-page'
+  ) {
+    return { page: 'guestbook' };
+  }
   return { page: 'home' };
 }
 
 const EMAIL_ADDRESS = 'omkar.dutta050@gmail.com';
 const INSTAGRAM_URL = 'https://instagram.com/phenomena1pablo';
+const LINKEDIN_URL = 'https://www.linkedin.com/in/omkar-dutta-989ba83a9/';
+const YOUTUBE_URL = 'https://www.youtube.com/@phenomenalpablo-omkardutta';
 const SITE_LOGO_SRC = '/src/assets/images/site_logo_inverted_black_1795774354639.jpg';
 const MARQUEE_SEGMENT =
   'ETERNAL WISDOM, MODERN VOICE • BUILDER • AUTHOR • ETERNAL WISDOM, MODERN VOICE • BUILDER • AUTHOR • ';
@@ -66,8 +97,9 @@ interface Venture {
   badge: string;
   title: string;
   description: string;
-  ctaLabel: string;
-  href: string;
+  ctaLabel?: string;
+  href?: string;
+  projectSlug?: ProjectSlug;
   external?: boolean;
   comment?: string;
   /** Optional custom logo image path/URL (e.g. "/logos/orynx.svg"). Falls back to built-in mark when omitted. */
@@ -81,9 +113,6 @@ const VENTURES: Venture[] = [
     title: 'ORYNX',
     description:
       'Websites that actually work. Building high-utility websites, landing pages, and digital experiences that solve real business problems.',
-    ctaLabel: 'Visit ORYNX ↗',
-    href: '#contact',
-    comment: 'Add official ORYNX domain URL when ready',
     logoSrc: '/src/assets/images/orynx_logo_1795771739067.jpg',
   },
   {
@@ -103,8 +132,9 @@ const VENTURES: Venture[] = [
     title: 'D0XA & Published Work',
     description:
       "Exploring gamified digital tools with D0XA alongside independent writing, including my book 'Phenomenal PABLO: My Journey, My Lessons.'",
-    ctaLabel: 'Read & Connect ↗',
-    href: '#contact',
+    ctaLabel: 'Explore D0XA →',
+    href: '/projects/d0xa',
+    projectSlug: 'd0xa',
     logoSrc: '/src/assets/images/regenerated_image_1795771896474.png',
   },
 ];
@@ -293,6 +323,90 @@ function BrandMonogram({ inverted = false }: { inverted?: boolean }) {
   );
 }
 
+interface CountUpMetricProps {
+  target: number;
+  suffix?: string;
+  duration?: number;
+}
+
+function CountUpMetric({
+  target,
+  suffix = '',
+  duration = 1250,
+}: CountUpMetricProps) {
+  const [displayValue, setDisplayValue] = useState(0);
+  const elRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const node = elRef.current;
+    if (!node) return;
+
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+    if (prefersReducedMotion || !('IntersectionObserver' in window)) {
+      setDisplayValue(target);
+      return;
+    }
+
+    let rafId: number | null = null;
+    let hasTriggered = false;
+
+    const startAnimation = () => {
+      if (hasTriggered) return;
+      hasTriggered = true;
+      const startTime = performance.now();
+
+      const step = (now: number) => {
+        const elapsed = now - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        setDisplayValue(Math.round(eased * target));
+
+        if (progress < 1) {
+          rafId = window.requestAnimationFrame(step);
+        } else {
+          setDisplayValue(target);
+        }
+      };
+
+      rafId = window.requestAnimationFrame(step);
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            startAnimation();
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.2 }
+    );
+
+    observer.observe(node);
+
+    return () => {
+      observer.disconnect();
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+      }
+    };
+  }, [target, duration]);
+
+  return (
+    <div
+      ref={elRef}
+      className="text-3xl font-extrabold tracking-tight text-black tabular-nums md:text-4xl"
+    >
+      {displayValue}
+      {suffix}
+    </div>
+  );
+}
+
 export default function App() {
   const [route, setRoute] = useState<AppRoute>(getInitialRoute);
   const activePage = route.page;
@@ -356,6 +470,14 @@ export default function App() {
       document.title = 'About — Omkar Dutta (Phenomenal PABLO)';
     } else if (route.page === 'projects') {
       document.title = 'Projects — Omkar Dutta (Phenomenal PABLO)';
+    } else if (route.page === 'writing') {
+      document.title = 'Writing — Omkar Dutta (Phenomenal PABLO)';
+    } else if (route.page === 'resources') {
+      document.title = 'Resources — Omkar Dutta (Phenomenal PABLO)';
+    } else if (route.page === 'now') {
+      document.title = 'Now — Omkar Dutta (Phenomenal PABLO)';
+    } else if (route.page === 'guestbook') {
+      document.title = 'Guestbook — Omkar Dutta (Phenomenal PABLO)';
     } else if (route.page === 'project-detail') {
       const entry = getProjectBySlug(route.slug);
       document.title = `${entry.title} — Omkar Dutta`;
@@ -398,13 +520,34 @@ export default function App() {
     };
   }, [routeKey]);
 
-  const navigateToPage = (page: 'home' | 'about' | 'projects') => {
+  const navigateToPage = (
+    page:
+      | 'home'
+      | 'about'
+      | 'projects'
+      | 'writing'
+      | 'resources'
+      | 'now'
+      | 'guestbook'
+  ) => {
     setOpenDropdown(null);
     setMobileMenuOpen(false);
     setRoute({ page });
     try {
       const targetPath =
-        page === 'about' ? '/about' : page === 'projects' ? '/projects' : '/';
+        page === 'about'
+          ? '/about'
+          : page === 'projects'
+            ? '/projects'
+            : page === 'writing'
+              ? '/writing'
+              : page === 'resources'
+                ? '/resources'
+                : page === 'now'
+                  ? '/now'
+                  : page === 'guestbook'
+                    ? '/guestbook'
+                    : '/';
       if (window.location.pathname !== targetPath) {
         window.history.pushState(null, '', targetPath);
       }
@@ -560,7 +703,7 @@ export default function App() {
                       : 'pointer-events-none -translate-y-1.5 opacity-0'
                   }`}
                 >
-                  <div className="w-72 rounded-[20px] border border-black/10 bg-white px-5 py-4 shadow-[0_12px_36px_rgba(0,0,0,0.08)]">
+                  <div className="w-76 rounded-[20px] border border-black/10 bg-white p-2.5 shadow-[0_12px_36px_rgba(0,0,0,0.08)]">
                     {PROJECTS.map((project) => (
                       <a
                         key={project.slug}
@@ -570,12 +713,12 @@ export default function App() {
                           navigateToProjectDetail(project.slug);
                         }}
                         tabIndex={openDropdown === 'projects' ? 0 : -1}
-                        className="block rounded-xl px-2 py-2.5 transition-colors hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-black"
+                        className="block rounded-xl px-4 py-3 transition-colors duration-150 hover:bg-[#F3F4F6] focus-visible:outline-2 focus-visible:outline-black"
                       >
                         <span className="block text-[15px] font-bold leading-snug text-black">
                           {project.dropdownTitle}
                         </span>
-                        <span className="mt-0.5 block text-[13px] text-neutral-500">
+                        <span className="mt-0.5 block text-[13px] leading-snug text-[#6B7280]">
                           {project.dropdownSubtitle}
                         </span>
                       </a>
@@ -588,17 +731,17 @@ export default function App() {
                         scrollToSection('orynx');
                       }}
                       tabIndex={openDropdown === 'projects' ? 0 : -1}
-                      className="block rounded-xl px-2 py-2.5 transition-colors hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-black"
+                      className="block rounded-xl px-4 py-3 transition-colors duration-150 hover:bg-[#F3F4F6] focus-visible:outline-2 focus-visible:outline-black"
                     >
                       <span className="block text-[15px] font-bold leading-snug text-black">
                         ORYNX
                       </span>
-                      <span className="mt-0.5 block text-[13px] text-neutral-500">
+                      <span className="mt-0.5 block text-[13px] leading-snug text-[#6B7280]">
                         Web &amp; digital solutions initiative
                       </span>
                     </a>
 
-                    <div className="mt-2 border-t border-black/10 pt-2">
+                    <div className="mt-1.5 border-t border-black/10 pt-1.5">
                       <a
                         href="/projects"
                         onClick={(e) => {
@@ -606,7 +749,7 @@ export default function App() {
                           navigateToPage('projects');
                         }}
                         tabIndex={openDropdown === 'projects' ? 0 : -1}
-                        className="block rounded-xl px-2 py-2 text-[13px] font-bold text-black transition-colors hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-black"
+                        className="block rounded-xl px-4 py-2.5 text-[13px] font-bold text-black transition-colors duration-150 hover:bg-[#F3F4F6] focus-visible:outline-2 focus-visible:outline-black"
                       >
                         View all projects →
                       </a>
@@ -630,6 +773,8 @@ export default function App() {
                   aria-expanded={openDropdown === 'content'}
                   aria-haspopup="true"
                   className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap py-1 text-sm font-semibold text-black focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-black ${
+                    activePage === 'writing' ||
+                    activePage === 'resources' ||
                     openDropdown === 'content'
                       ? 'border-b-2 border-black pb-0.5'
                       : 'hover:underline underline-offset-4'
@@ -652,71 +797,54 @@ export default function App() {
                       : 'pointer-events-none -translate-y-1.5 opacity-0'
                   }`}
                 >
-                  <div className="w-72 rounded-[20px] border border-black/10 bg-white px-5 py-4 shadow-[0_12px_36px_rgba(0,0,0,0.08)]">
+                  <div className="w-76 rounded-[20px] border border-black/10 bg-white p-2.5 shadow-[0_12px_36px_rgba(0,0,0,0.08)]">
+                    <a
+                      href="/resources"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        navigateToPage('resources');
+                      }}
+                      tabIndex={openDropdown === 'content' ? 0 : -1}
+                      className="block rounded-xl px-4 py-3 transition-colors duration-150 hover:bg-[#F3F4F6] focus-visible:outline-2 focus-visible:outline-black"
+                    >
+                      <span className="block text-[15px] font-bold leading-snug text-black">
+                        Resources
+                      </span>
+                      <span className="mt-0.5 block text-[13px] leading-snug text-[#6B7280]">
+                        Curated notes, guides, and building resources
+                      </span>
+                    </a>
+
+                    <a
+                      href="/writing"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        navigateToPage('writing');
+                      }}
+                      tabIndex={openDropdown === 'content' ? 0 : -1}
+                      className="block rounded-xl px-4 py-3 transition-colors duration-150 hover:bg-[#F3F4F6] focus-visible:outline-2 focus-visible:outline-black"
+                    >
+                      <span className="block text-[15px] font-bold leading-snug text-black">
+                        Writing
+                      </span>
+                      <span className="mt-0.5 block text-[13px] leading-snug text-[#6B7280]">
+                        Essays and reflections on philosophy, psychology, and growth
+                      </span>
+                    </a>
+
                     <a
                       href={INSTAGRAM_URL}
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={() => setOpenDropdown(null)}
                       tabIndex={openDropdown === 'content' ? 0 : -1}
-                      className="block rounded-xl px-2 py-2.5 transition-colors hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-black"
+                      className="block rounded-xl px-4 py-3 transition-colors duration-150 hover:bg-[#F3F4F6] focus-visible:outline-2 focus-visible:outline-black"
                     >
                       <span className="block text-[15px] font-bold leading-snug text-black">
-                        Instagram (@phenomena1pablo) ↗
+                        Instagram
                       </span>
-                      <span className="mt-0.5 block text-[13px] text-neutral-500">
-                        15K+ community on psychology &amp; growth
-                      </span>
-                    </a>
-
-                    <a
-                      href="/projects/phenomenalpablo"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        navigateToProjectDetail('phenomenalpablo');
-                      }}
-                      tabIndex={openDropdown === 'content' ? 0 : -1}
-                      className="block rounded-xl px-2 py-2.5 transition-colors hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-black"
-                    >
-                      <span className="block text-[15px] font-bold leading-snug text-black">
-                        Published Book
-                      </span>
-                      <span className="mt-0.5 block text-[13px] text-neutral-500">
-                        Phenomenal PABLO: My Journey, My Lessons
-                      </span>
-                    </a>
-
-                    <a
-                      href="/#highlights"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        scrollToSection('highlights');
-                      }}
-                      tabIndex={openDropdown === 'content' ? 0 : -1}
-                      className="block rounded-xl px-2 py-2.5 transition-colors hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-black"
-                    >
-                      <span className="block text-[15px] font-bold leading-snug text-black">
-                        Highlights &amp; Media
-                      </span>
-                      <span className="mt-0.5 block text-[13px] text-neutral-500">
-                        Podcasts, WowNews24x7 &amp; Red FM Bangla
-                      </span>
-                    </a>
-
-                    <a
-                      href="/about"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        navigateToPage('about');
-                      }}
-                      tabIndex={openDropdown === 'content' ? 0 : -1}
-                      className="block rounded-xl px-2 py-2.5 transition-colors hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-black"
-                    >
-                      <span className="block text-[15px] font-bold leading-snug text-black">
-                        Philosophy &amp; Writing
-                      </span>
-                      <span className="mt-0.5 block text-[13px] text-neutral-500">
-                        Indian philosophy &amp; human behaviour
+                      <span className="mt-0.5 block text-[13px] leading-snug text-[#6B7280]">
+                        Reels, stories, and ideas (@phenomena1pablo)
                       </span>
                     </a>
                   </div>
@@ -740,14 +868,35 @@ export default function App() {
               </a>
 
               <a
-                href="#projects"
+                href="/now"
                 onClick={(e) => {
                   e.preventDefault();
-                  scrollToSection('projects');
+                  navigateToPage('now');
                 }}
-                className="shrink-0 whitespace-nowrap py-1 hover:underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-black"
+                aria-current={activePage === 'now' ? 'page' : undefined}
+                className={`shrink-0 whitespace-nowrap py-1 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-black ${
+                  activePage === 'now'
+                    ? 'underline underline-offset-4 decoration-2 text-black'
+                    : 'hover:underline underline-offset-4'
+                }`}
               >
                 Now
+              </a>
+
+              <a
+                href="/guestbook"
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigateToPage('guestbook');
+                }}
+                aria-current={activePage === 'guestbook' ? 'page' : undefined}
+                className={`shrink-0 whitespace-nowrap py-1 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-black ${
+                  activePage === 'guestbook'
+                    ? 'underline underline-offset-4 decoration-2 text-black'
+                    : 'hover:underline underline-offset-4'
+                }`}
+              >
+                Guestbook
               </a>
             </nav>
 
@@ -793,6 +942,32 @@ export default function App() {
                 Projects
               </a>
               <a
+                href="/resources"
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigateToPage('resources');
+                }}
+                aria-current={activePage === 'resources' ? 'page' : undefined}
+                className={`py-1.5 ${
+                  activePage === 'resources' ? 'underline underline-offset-4' : ''
+                }`}
+              >
+                Resources
+              </a>
+              <a
+                href="/writing"
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigateToPage('writing');
+                }}
+                aria-current={activePage === 'writing' ? 'page' : undefined}
+                className={`py-1.5 ${
+                  activePage === 'writing' ? 'underline underline-offset-4' : ''
+                }`}
+              >
+                Writing
+              </a>
+              <a
                 href="#highlights"
                 onClick={(e) => {
                   e.preventDefault();
@@ -816,14 +991,30 @@ export default function App() {
                 About
               </a>
               <a
-                href="#projects"
+                href="/now"
                 onClick={(e) => {
                   e.preventDefault();
-                  scrollToSection('projects');
+                  navigateToPage('now');
                 }}
-                className="py-1.5"
+                aria-current={activePage === 'now' ? 'page' : undefined}
+                className={`py-1.5 ${
+                  activePage === 'now' ? 'underline underline-offset-4' : ''
+                }`}
               >
                 Now
+              </a>
+              <a
+                href="/guestbook"
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigateToPage('guestbook');
+                }}
+                aria-current={activePage === 'guestbook' ? 'page' : undefined}
+                className={`py-1.5 ${
+                  activePage === 'guestbook' ? 'underline underline-offset-4' : ''
+                }`}
+              >
+                Guestbook
               </a>
               <a
                 href="#contact"
@@ -844,6 +1035,17 @@ export default function App() {
         <AboutPage />
       ) : route.page === 'projects' ? (
         <ProjectsPage onSelectProject={navigateToProjectDetail} />
+      ) : route.page === 'writing' ? (
+        <WritingPage />
+      ) : route.page === 'resources' ? (
+        <ResourcesPage />
+      ) : route.page === 'now' ? (
+        <NowPage
+          onNavigatePage={navigateToPage}
+          onScrollToContact={() => scrollToSection('contact')}
+        />
+      ) : route.page === 'guestbook' ? (
+        <GuestbookPage />
       ) : route.page === 'project-detail' ? (
         <ProjectDetailPage
           key={route.slug}
@@ -947,18 +1149,14 @@ export default function App() {
         <section aria-label="Key milestones" className="w-full border-b border-black bg-white">
           <div className="mx-auto grid max-w-6xl grid-cols-2 lg:grid-cols-4">
             <div data-reveal className="reveal border-b border-r border-black px-6 py-8 lg:border-b-0">
-              <div className="text-3xl font-extrabold tracking-tight text-black tabular-nums md:text-4xl">
-                15K+
-              </div>
+              <CountUpMetric target={15} suffix="K+" duration={1200} />
               <p className="mt-1.5 text-sm font-medium text-[#525252]">
                 Instagram community
               </p>
             </div>
 
             <div data-reveal className="reveal reveal-delay-100 border-b border-black px-6 py-8 lg:border-b-0 lg:border-r">
-              <div className="text-3xl font-extrabold tracking-tight text-black tabular-nums md:text-4xl">
-                25K+
-              </div>
+              <CountUpMetric target={25} suffix="K+" duration={1300} />
               <p className="mt-1.5 text-sm font-medium text-[#525252]">
                 Cross-platform audience
               </p>
@@ -974,9 +1172,7 @@ export default function App() {
             </div>
 
             <div data-reveal className="reveal reveal-delay-300 px-6 py-8">
-              <div className="text-3xl font-extrabold tracking-tight text-black tabular-nums md:text-4xl">
-                1 Book
-              </div>
+              <CountUpMetric target={1} suffix=" Book" duration={1150} />
               <p className="mt-1.5 text-sm font-medium text-[#525252]">
                 Published independent author
               </p>
@@ -1028,30 +1224,36 @@ export default function App() {
                   </div>
 
                   {/* Bottom-Right Solid Black Button */}
-                  <div className="shrink-0">
-                    {venture.external ? (
-                      <a
-                        href={venture.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex shrink-0 items-center justify-center whitespace-nowrap bg-black px-5 py-3 text-sm font-semibold text-white transition-colors duration-150 hover:bg-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
-                      >
-                        {venture.ctaLabel}
-                      </a>
-                    ) : (
-                      <a
-                        href={venture.href}
-                        onClick={(e) => {
-                          e.preventDefault();
-                          scrollToSection('contact');
-                        }}
-                        title={venture.comment}
-                        className="inline-flex shrink-0 items-center justify-center whitespace-nowrap bg-black px-5 py-3 text-sm font-semibold text-white transition-colors duration-150 hover:bg-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
-                      >
-                        {venture.ctaLabel}
-                      </a>
-                    )}
-                  </div>
+                  {venture.ctaLabel && venture.href && (
+                    <div className="shrink-0">
+                      {venture.external ? (
+                        <a
+                          href={venture.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex shrink-0 items-center justify-center whitespace-nowrap bg-black px-5 py-3 text-sm font-semibold text-white transition-colors duration-150 hover:bg-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
+                        >
+                          {venture.ctaLabel}
+                        </a>
+                      ) : (
+                        <a
+                          href={venture.href}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            if (venture.projectSlug) {
+                              navigateToProjectDetail(venture.projectSlug);
+                            } else {
+                              scrollToSection('contact');
+                            }
+                          }}
+                          title={venture.comment}
+                          className="inline-flex shrink-0 items-center justify-center whitespace-nowrap bg-black px-5 py-3 text-sm font-semibold text-white transition-colors duration-150 hover:bg-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
+                        >
+                          {venture.ctaLabel}
+                        </a>
+                      )}
+                    </div>
+                  )}
                 </div>
               </article>
             ))}
@@ -1320,26 +1522,66 @@ export default function App() {
                 </li>
                 <li>
                   <a
-                    href="#highlights"
+                    href="/writing"
                     onClick={(e) => {
                       e.preventDefault();
-                      scrollToSection('highlights');
+                      navigateToPage('writing');
                     }}
-                    className="hover:underline underline-offset-4"
+                    className={
+                      activePage === 'writing'
+                        ? 'underline underline-offset-4 hover:text-neutral-300'
+                        : 'hover:underline underline-offset-4 hover:text-neutral-300'
+                    }
                   >
-                    Highlights
+                    Writing
                   </a>
                 </li>
                 <li>
                   <a
-                    href="#d0xa-writing"
+                    href="/resources"
                     onClick={(e) => {
                       e.preventDefault();
-                      scrollToSection('d0xa-writing');
+                      navigateToPage('resources');
                     }}
-                    className="hover:underline underline-offset-4"
+                    className={
+                      activePage === 'resources'
+                        ? 'underline underline-offset-4 hover:text-neutral-300'
+                        : 'hover:underline underline-offset-4 hover:text-neutral-300'
+                    }
                   >
-                    Writing
+                    Resources
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="/now"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      navigateToPage('now');
+                    }}
+                    className={
+                      activePage === 'now'
+                        ? 'underline underline-offset-4 hover:text-neutral-300'
+                        : 'hover:underline underline-offset-4 hover:text-neutral-300'
+                    }
+                  >
+                    Now
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="/guestbook"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      navigateToPage('guestbook');
+                    }}
+                    className={
+                      activePage === 'guestbook'
+                        ? 'underline underline-offset-4 hover:text-neutral-300'
+                        : 'hover:underline underline-offset-4 hover:text-neutral-300'
+                    }
+                  >
+                    Guestbook
                   </a>
                 </li>
               </ul>
@@ -1363,38 +1605,24 @@ export default function App() {
                 </li>
                 <li>
                   <a
-                    href="#contact"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      scrollToSection('contact');
-                    }}
-                    className="hover:underline underline-offset-4"
+                    href={LINKEDIN_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 hover:underline underline-offset-4"
                   >
-                    LinkedIn
+                    <span>LinkedIn</span>
+                    <ArrowUpRight className="h-3.5 w-3.5" />
                   </a>
                 </li>
                 <li>
                   <a
-                    href="#highlights"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      scrollToSection('highlights');
-                    }}
-                    className="hover:underline underline-offset-4"
+                    href={YOUTUBE_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 hover:underline underline-offset-4"
                   >
-                    YouTube
-                  </a>
-                </li>
-                <li>
-                  <a
-                    href="#highlights"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      scrollToSection('highlights');
-                    }}
-                    className="hover:underline underline-offset-4"
-                  >
-                    Podcasts
+                    <span>YouTube</span>
+                    <ArrowUpRight className="h-3.5 w-3.5" />
                   </a>
                 </li>
               </ul>
@@ -1415,18 +1643,6 @@ export default function App() {
                     className="hover:underline underline-offset-4"
                   >
                     ORYNX
-                  </a>
-                </li>
-                <li>
-                  <a
-                    href="#contact"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      scrollToSection('contact');
-                    }}
-                    className="hover:underline underline-offset-4"
-                  >
-                    Speaking
                   </a>
                 </li>
                 <li>
