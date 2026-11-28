@@ -325,12 +325,14 @@ function BrandMonogram({ inverted = false }: { inverted?: boolean }) {
 
 interface CountUpMetricProps {
   target: number;
+  prefix?: string;
   suffix?: string;
   duration?: number;
 }
 
 function CountUpMetric({
   target,
+  prefix = '',
   suffix = '',
   duration = 1250,
 }: CountUpMetricProps) {
@@ -383,7 +385,7 @@ function CountUpMetric({
           }
         });
       },
-      { threshold: 0.2 }
+      { threshold: 0.1 }
     );
 
     observer.observe(node);
@@ -401,6 +403,7 @@ function CountUpMetric({
       ref={elRef}
       className="text-3xl font-extrabold tracking-tight text-black tabular-nums md:text-4xl"
     >
+      {prefix}
       {displayValue}
       {suffix}
     </div>
@@ -495,6 +498,17 @@ export default function App() {
     });
 
     const scrollElements = document.querySelectorAll<HTMLElement>('[data-reveal]');
+    const revealVisibleInViewport = () => {
+      const vh = window.innerHeight || 900;
+      scrollElements.forEach((el) => {
+        if (el.classList.contains('is-visible')) return;
+        const rect = el.getBoundingClientRect();
+        if (rect.top <= vh - 12) {
+          el.classList.add('is-visible');
+        }
+      });
+    };
+
     if (!('IntersectionObserver' in window)) {
       scrollElements.forEach((el) => el.classList.add('is-visible'));
       return () => window.cancelAnimationFrame(frameId);
@@ -509,13 +523,16 @@ export default function App() {
           }
         });
       },
-      { threshold: 0.12 }
+      { threshold: 0.01, rootMargin: '0px 0px -12px 0px' }
     );
 
     scrollElements.forEach((el) => observer.observe(el));
+    revealVisibleInViewport();
+    window.addEventListener('scroll', revealVisibleInViewport, { passive: true });
 
     return () => {
       window.cancelAnimationFrame(frameId);
+      window.removeEventListener('scroll', revealVisibleInViewport);
       observer.disconnect();
     };
   }, [routeKey]);
@@ -592,7 +609,7 @@ export default function App() {
         if (element) {
           element.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
-      }, 60);
+      }, 120);
       return;
     }
 
@@ -639,7 +656,7 @@ export default function App() {
   };
 
   return (
-    <div id="top" className="min-h-screen bg-white text-black">
+    <div id="top" className="min-h-screen overflow-x-clip bg-white text-black">
       {/* 1. STICKY TOP NAVIGATION BAR */}
       <header
         ref={navRef}
@@ -968,6 +985,16 @@ export default function App() {
                 Writing
               </a>
               <a
+                href={INSTAGRAM_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setMobileMenuOpen(false)}
+                className="inline-flex items-center gap-1 py-1.5"
+              >
+                <span>Instagram</span>
+                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+              </a>
+              <a
                 href="#highlights"
                 onClick={(e) => {
                   e.preventDefault();
@@ -975,7 +1002,7 @@ export default function App() {
                 }}
                 className="py-1.5"
               >
-                Content &amp; Highlights
+                Highlights
               </a>
               <a
                 href="/about"
@@ -1163,11 +1190,9 @@ export default function App() {
             </div>
 
             <div data-reveal className="reveal reveal-delay-200 border-r border-black px-6 py-8">
-              <div className="text-3xl font-extrabold tracking-tight text-black tabular-nums md:text-4xl">
-                MIRO
-              </div>
+              <CountUpMetric prefix="AIR " target={101} duration={1350} />
               <p className="mt-1.5 text-sm font-medium text-[#525252]">
-                Buildathon Winner
+                NEC Junior National Finalist
               </p>
             </div>
 

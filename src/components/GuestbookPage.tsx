@@ -549,6 +549,17 @@ export default function GuestbookPage() {
     );
     if (targets.length === 0) return;
 
+    const revealInView = () => {
+      const vh = window.innerHeight || 900;
+      targets.forEach((el) => {
+        if (el.classList.contains('is-visible')) return;
+        const rect = el.getBoundingClientRect();
+        if (rect.top <= vh - 12) {
+          el.classList.add('is-visible');
+        }
+      });
+    };
+
     if (!('IntersectionObserver' in window)) {
       targets.forEach((el) => el.classList.add('is-visible'));
       return;
@@ -563,10 +574,11 @@ export default function GuestbookPage() {
           }
         });
       },
-      { threshold: 0.1 }
+      { threshold: 0.01, rootMargin: '0px 0px -12px 0px' }
     );
 
     targets.forEach((el) => observer.observe(el));
+    revealInView();
     return () => observer.disconnect();
   }, [entries]);
 
